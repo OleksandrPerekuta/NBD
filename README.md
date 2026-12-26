@@ -24,7 +24,7 @@ mvn spring-boot:run
 
 Open [http://localhost:8081](http://localhost:8081).
 
-The application uses H2 for persistent users, products, and orders. Demo products and images are loaded from `demo-data/` on startup.
+The application uses H2 for persistent users, products, and orders. All accounts have user access. Demo products and images are packaged from `demo-data/` and loaded on startup.
 
 ## Main pages
 
@@ -54,3 +54,9 @@ mvn test
 ```
 
 The tests cover Redis cart operations, cart validation and authorization, session status, TTL refresh, and application-context startup.
+
+To run the real-Redis integration tests, start Redis and set:
+
+```bash
+NBD_REDIS_INTEGRATION_TESTS=true mvn test
+```
