@@ -1,19 +1,16 @@
 package com.operekuta.nbd.auth.controller;
 
 import com.operekuta.nbd.auth.dto.RegistrationRequest;
+import com.operekuta.nbd.auth.exception.DuplicateUsernameException;
 import com.operekuta.nbd.auth.service.AuthService;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ModelAttribute;
-
-import java.net.URI;
 
 @Controller
 @RequestMapping
@@ -31,18 +28,30 @@ public class AuthController {
     }
 
     @GetMapping("/register")
-    public String registerPage() {
+    public String registerPage(Model model) {
+        if (!model.containsAttribute("registrationRequest")) {
+            model.addAttribute("registrationRequest", new RegistrationRequest());
+        }
         return "register";
     }
 
     @PostMapping("/register")
-    @ResponseBody
-    public ResponseEntity<Void> register(@Valid @ModelAttribute RegistrationRequest request) {
-        authService.register(request.getUsername(), request.getPassword());
+    public String register(
+            @Valid @ModelAttribute("registrationRequest") RegistrationRequest request,
+            BindingResult bindingResult
+    ) {
+        if (bindingResult.hasErrors()) {
+            return "register";
+        }
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setLocation(URI.create("/login"));
-        return new ResponseEntity<>(headers, HttpStatus.SEE_OTHER);
+        try {
+            authService.register(request.getUsername(), request.getPassword());
+        } catch (DuplicateUsernameException exception) {
+            bindingResult.rejectValue("username", "duplicate", "This username is already registered.");
+            return "register";
+        }
+
+        return "redirect:/login?registered";
     }
 
 }

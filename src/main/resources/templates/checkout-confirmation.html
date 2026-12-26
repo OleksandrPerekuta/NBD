@@ -3,13 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <title>Checkout complete | NBD</title>
+    <link rel="stylesheet" th:href="@{/css/catalogue.css}">
 </head>
 <body>
-<h1>Checkout complete</h1>
-<p>Your order has been saved successfully.</p>
-<p>
-    <a th:href="@{/products}">Continue shopping</a>
-    <a th:href="@{/orders}">View purchase history</a>
-</p>
+<header th:replace="~{fragments/site-header :: site-header('Checkout complete')}"></header>
+<main>
+    <h2>Order confirmed</h2>
+    <p>Your order has been saved successfully.</p>
+    <p>
+        <a th:href="@{/}">Continue shopping</a>
+        <a th:href="@{/orders}">View purchase history</a>
+    </p>
+</main>
 </body>
 </html>

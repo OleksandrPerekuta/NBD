@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <title>Error | NBD</title>
+    <link rel="stylesheet" th:href="@{/css/catalogue.css}">
 </head>
 <body>
-<h1 th:text="${status}">Error</h1>
-<p th:text="${message}">The request could not be completed.</p>
-<p>
-    <a th:href="@{/products}">Back to products</a>
-    <a th:href="@{/login}">Sign in</a>
-</p>
+<header th:replace="~{fragments/site-header :: site-header('Error')}"></header>
+<main>
+    <h2 th:text="${status}">Error</h2>
+    <p th:text="${message}">The request could not be completed.</p>
+    <p><a th:href="@{/}">Back to products</a></p>
+</main>
 </body>
 </html>

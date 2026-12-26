@@ -6,51 +6,25 @@
     <link rel="stylesheet" th:href="@{/css/catalogue.css}">
 </head>
 <body>
-<header>
-    <h1 th:text="${pageTitle}">Product catalogue</h1>
-    <nav>
-        <a th:href="@{/}">All products</a>
-        <a th:href="@{/cart}">Shopping cart</a>
-        <a th:href="@{/orders}">Purchase history</a>
-        <a th:href="@{/login}">Sign in</a>
-        <form th:action="@{/logout}" method="post" style="display:inline">
-            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-            <button type="submit">Sign out</button>
-        </form>
-    </nav>
-</header>
+<header th:replace="~{fragments/site-header :: site-header(${pageTitle})}"></header>
 
 <main>
-    <section>
-        <h2>Categories</h2>
-        <a th:each="categoryName : ${categories}"
-           th:href="@{/{category}(category=${categoryName})}"
-           th:text="${categoryName}">Category</a>
-    </section>
+    <div class="catalogue-summary" th:if="${productPage.totalElements > 0}">
+        <p class="catalogue-count"
+           th:text="${'Page ' + (productPage.number + 1) + ' of ' + productPage.totalPages + ' (' + productPage.totalElements + ' products)'}">
+            Page 1 of 1 (0 products)
+        </p>
+    </div>
 
-    <form method="get" th:action="${pagePath}">
-        <label for="page-size">Products per page</label>
-        <select id="page-size" name="size" onchange="this.form.submit()">
-            <option th:each="pageSize : ${pageSizes}"
-                    th:value="${pageSize}"
-                    th:selected="${pageSize == productPage.size}"
-                    th:text="${pageSize}">12</option>
-        </select>
-        <input type="hidden" name="page" value="0">
-    </form>
+    <p class="empty-state" th:if="${#lists.isEmpty(products)}">No products are available yet.</p>
 
-    <p th:if="${productPage.totalElements > 0}"
-       th:text="${'Page ' + (productPage.number + 1) + ' of ' + productPage.totalPages + ' (' + productPage.totalElements + ' products)'}">
-        Page 1 of 1 (0 products)
-    </p>
-    <p th:if="${#lists.isEmpty(products)}">No products are available yet.</p>
     <section class="product-grid">
         <a class="product-card"
            th:each="product : ${products}"
-           th:href="@{/products/{productId}(productId=${product.id})}">
+           th:with="returnUrl=${pagePath + '?page=' + productPage.number + '&size=' + productPage.size}"
+           th:href="@{/products/{productId}(productId=${product.id},from=${returnUrl})}">
             <div class="product-card-image" th:if="${!#lists.isEmpty(product.imageUrls)}">
-                <img th:src="${product.imageUrls.get(0)}"
-                     th:alt="${product.name}">
+                <img th:src="${product.imageUrls.get(0)}" th:alt="${product.name}">
             </div>
             <div class="product-card-content">
                 <h2 th:text="${product.name}">Product name</h2>
@@ -59,21 +33,34 @@
         </a>
     </section>
 
-    <nav th:if="${productPage.totalPages > 1}" aria-label="Product pages">
-        <a th:if="${productPage.hasPrevious()}"
-           th:href="@{${pagePath}(page=${productPage.number - 1},size=${productPage.size})}">Previous</a>
+    <div class="catalogue-footer">
+        <nav class="pagination" th:if="${productPage.totalPages > 1}" aria-label="Product pages">
+            <a class="pagination-wide" th:if="${productPage.hasPrevious()}"
+               th:href="@{${pagePath}(page=${productPage.number - 1},size=${productPage.size})}">Previous</a>
 
-        <span th:each="pageNumber : ${#numbers.sequence(0, productPage.totalPages - 1)}">
-            <a th:if="${pageNumber != productPage.number}"
-               th:href="@{${pagePath}(page=${pageNumber},size=${productPage.size})}"
-               th:text="${pageNumber + 1}">1</a>
-            <strong th:if="${pageNumber == productPage.number}"
-                    th:text="${pageNumber + 1}">1</strong>
-        </span>
+            <span th:each="pageNumber : ${#numbers.sequence(0, productPage.totalPages - 1)}">
+                <a class="pagination-page" th:if="${pageNumber != productPage.number}"
+                   th:href="@{${pagePath}(page=${pageNumber},size=${productPage.size})}"
+                   th:text="${pageNumber + 1}">1</a>
+                <strong class="pagination-page pagination-current" th:if="${pageNumber == productPage.number}"
+                        aria-current="page" th:text="${pageNumber + 1}">1</strong>
+            </span>
 
-        <a th:if="${productPage.hasNext()}"
-           th:href="@{${pagePath}(page=${productPage.number + 1},size=${productPage.size})}">Next</a>
-    </nav>
+            <a class="pagination-wide" th:if="${productPage.hasNext()}"
+               th:href="@{${pagePath}(page=${productPage.number + 1},size=${productPage.size})}">Next</a>
+        </nav>
+
+        <form class="page-size-form" method="get" th:action="${pagePath}">
+            <label for="page-size">Products per page</label>
+            <select id="page-size" name="size" onchange="this.form.submit()">
+                <option th:each="pageSize : ${pageSizes}"
+                        th:value="${pageSize}"
+                        th:selected="${pageSize == productPage.size}"
+                        th:text="${pageSize}">12</option>
+            </select>
+            <input type="hidden" name="page" value="0">
+        </form>
+    </div>
 </main>
 </body>
 </html>

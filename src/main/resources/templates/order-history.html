@@ -3,34 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <title>Purchase history | NBD</title>
+    <link rel="stylesheet" th:href="@{/css/catalogue.css}">
 </head>
 <body>
-<header>
-    <h1>Purchase history</h1>
-    <nav>
-        <a th:href="@{/products}">Products</a>
-        <a th:href="@{/cart}">Shopping cart</a>
-    </nav>
-</header>
+<header th:replace="~{fragments/site-header :: site-header('Purchase history')}"></header>
 
 <main>
-    <p th:if="${#lists.isEmpty(orders)}">You have no orders yet.</p>
-    <article th:each="order : ${orders}">
-        <h2>Order <span th:text="${order.id}">1</span></h2>
-        <p>Date: <span th:text="${order.orderDate}">date</span></p>
-        <p>Total: <strong th:text="${order.totalAmount}">0.00</strong></p>
-        <ul>
+    <section class="empty-state" th:if="${#lists.isEmpty(orders)}">
+        <div class="empty-state-icon" aria-hidden="true">✦</div>
+        <h2>No orders yet</h2>
+        <p>Your completed purchases will appear here.</p>
+        <a class="primary-link" th:href="@{/}">Browse products</a>
+    </section>
+    <section class="order-list" th:unless="${#lists.isEmpty(orders)}">
+    <article class="order-card" th:each="order : ${orders}">
+        <div class="order-card-header">
+            <div>
+                <p class="eyebrow">Purchase</p>
+                <h2>Order <span th:text="${order.id}">1</span></h2>
+            </div>
+            <span class="order-status">Completed</span>
+        </div>
+        <div class="order-meta">
+            <span>Date: <strong th:text="${order.orderDate}">date</strong></span>
+            <span>Total: <strong th:text="${order.totalAmount}">0.00</strong></span>
+        </div>
+        <ul class="order-lines">
             <li th:each="item : ${order.items}">
-                <span th:text="${item.productName}">Product</span>
-                &mdash;
-                <span th:text="${item.quantity}">1</span>
-                x
-                <span th:text="${item.unitPrice}">0.00</span>
-                =
-                <span th:text="${item.lineTotal}">0.00</span>
+                <span class="order-line-name" th:text="${item.productName}">Product</span>
+                <span class="order-line-detail">
+                    <span th:text="${item.quantity}">1</span>
+                    ×
+                    <span th:text="${item.unitPrice}">0.00</span>
+                    =
+                    <strong th:text="${item.lineTotal}">0.00</strong>
+                </span>
             </li>
         </ul>
     </article>
+    </section>
 </main>
 </body>
 </html>

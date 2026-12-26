@@ -3,12 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <title>Login | NBD</title>
+    <link rel="stylesheet" th:href="@{/css/catalogue.css}">
 </head>
 <body>
-<h1>Sign in</h1>
+<header th:replace="~{fragments/site-header :: site-header('Sign in')}"></header>
 
-<p th:if="${param.error}">Invalid username or password.</p>
-<p th:if="${param.logout}">You have been signed out.</p>
+<main class="auth-page">
+<section class="auth-card">
+<h2>Welcome back</h2>
+<p th:if="${param.registered}" class="form-message form-message-success">Account created. You can sign in now.</p>
+<p th:if="${param.logout}" class="form-message form-message-success">You have been signed out.</p>
 
 <form th:action="@{/login}" method="post">
     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
@@ -17,10 +21,13 @@
 
     <label for="password">Password</label>
     <input id="password" name="password" type="password" required>
+    <p id="login-error" th:if="${param.error}" class="field-error">Invalid username or password.</p>
 
     <button type="submit">Sign in</button>
 </form>
 
 <p><a th:href="@{/register}">Create an account</a></p>
+</section>
+</main>
 </body>
 </html>
