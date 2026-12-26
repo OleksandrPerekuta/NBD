@@ -34,6 +34,10 @@ public class Product {
     @Column(nullable = false, length = 150)
     private String name;
 
+    @NotBlank
+    @Column(length = 100)
+    private String category;
+
     @Column(length = 2000)
     private String description;
 
@@ -45,8 +49,9 @@ public class Product {
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductImage> images = new ArrayList<>();
 
-    public Product(String name, String description, BigDecimal price) {
+    public Product(String name, String category, String description, BigDecimal price) {
         this.name = name;
+        this.category = category;
         this.description = description;
         this.price = price;
     }

@@ -22,6 +22,7 @@
     <p th:if="${#lists.isEmpty(products)}">No products are available yet.</p>
     <article th:each="product : ${products}">
         <h2 th:text="${product.name}">Product name</h2>
+        <p>Category: <span th:text="${product.category}">Category</span></p>
         <div th:if="${!#lists.isEmpty(product.imageUrls)}">
             <img th:each="imageUrl : ${product.imageUrls}"
                  th:src="${imageUrl}"

@@ -15,8 +15,10 @@ import java.math.BigDecimal;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Component
 public class DemoDataInitializer implements CommandLineRunner {
@@ -44,10 +46,6 @@ public class DemoDataInitializer implements CommandLineRunner {
         if (!enabled) {
             return;
         }
-        if (productRepository.count() > 0) {
-            log.info("Skipping demo product import because products already exist");
-            return;
-        }
 
         Path productsFile = dataPath.resolve("products.json");
         Path imagesRoot = dataPath.resolve("images");
@@ -58,11 +56,18 @@ public class DemoDataInitializer implements CommandLineRunner {
 
         Map<?, ?> root = (Map<?, ?>) new SimpleJsonParser().parse(Files.readString(productsFile));
         List<?> products = (List<?>) root.get("products");
+
+        if (productRepository.count() > 0) {
+            synchronizeCategories(products);
+            return;
+        }
+
         int imageCount = 0;
         for (Object productValue : products) {
             Map<?, ?> productData = (Map<?, ?>) productValue;
             Product product = new Product(
                     (String) productData.get("title"),
+                    (String) productData.get("category"),
                     (String) productData.get("description"),
                     (BigDecimal) productData.get("price")
             );
@@ -84,6 +89,30 @@ public class DemoDataInitializer implements CommandLineRunner {
         }
 
         log.info("Imported {} demo products and {} product images", products.size(), imageCount);
+    }
+
+    private void synchronizeCategories(List<?> products) {
+        Map<String, Product> existingProducts = new HashMap<>();
+        for (Product product : productRepository.findAll()) {
+            existingProducts.put(product.getName(), product);
+        }
+
+        int updatedCount = 0;
+        for (Object productValue : products) {
+            Map<?, ?> productData = (Map<?, ?>) productValue;
+            String productName = (String) productData.get("title");
+            String category = (String) productData.get("category");
+            Product existingProduct = existingProducts.get(productName);
+            if (existingProduct != null && !Objects.equals(existingProduct.getCategory(), category)) {
+                existingProduct.setCategory(category);
+                updatedCount++;
+            }
+        }
+
+        if (updatedCount > 0) {
+            productRepository.saveAll(existingProducts.values());
+        }
+        log.info("Synchronized categories for {} existing demo products", updatedCount);
     }
 
     private Path resolveImagePath(Path imagesRoot, String imageUrl) {

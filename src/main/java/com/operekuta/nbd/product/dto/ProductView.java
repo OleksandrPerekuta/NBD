@@ -6,6 +6,7 @@ import java.util.List;
 public record ProductView(
         Long id,
         String name,
+        String category,
         String description,
         BigDecimal price,
         List<String> imageUrls

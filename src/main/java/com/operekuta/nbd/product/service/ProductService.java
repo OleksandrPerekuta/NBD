@@ -38,6 +38,7 @@ public class ProductService {
         return new ProductView(
                 product.getId(),
                 product.getName(),
+                product.getCategory(),
                 product.getDescription(),
                 product.getPrice(),
                 product.getImages().stream()
