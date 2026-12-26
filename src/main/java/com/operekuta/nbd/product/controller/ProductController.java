@@ -38,4 +38,10 @@ public class ProductController {
     public ProductView findById(@PathVariable Long productId) {
         return productService.findById(productId);
     }
+
+    @GetMapping(value = "/{productId}", produces = MediaType.TEXT_HTML_VALUE)
+    public String detail(@PathVariable Long productId, Model model) {
+        model.addAttribute("product", productService.findById(productId));
+        return "product-detail";
+    }
 }

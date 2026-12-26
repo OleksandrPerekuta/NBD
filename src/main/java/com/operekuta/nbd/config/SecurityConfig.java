@@ -33,6 +33,8 @@ public class SecurityConfig {
                                 "/login",
                                 "/products",
                                 "/products/**",
+                                "/css/**",
+                                "/js/**",
                                 "/session/status",
                                 "/h2-console/**"
                         ).permitAll()
