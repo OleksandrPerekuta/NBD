@@ -13,7 +13,6 @@ public class RoleDataInitializer {
     public CommandLineRunner initializeRoles(RoleRepository roleRepository) {
         return args -> {
             createRoleIfMissing(roleRepository, Role.USER);
-            createRoleIfMissing(roleRepository, Role.ADMIN);
         };
     }
 
