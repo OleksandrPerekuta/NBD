@@ -6,6 +6,7 @@ import com.operekuta.nbd.cart.exception.InactiveSessionException;
 import com.operekuta.nbd.cart.exception.InvalidQuantityException;
 import com.operekuta.nbd.checkout.exception.EmptyCartException;
 import com.operekuta.nbd.product.exception.ProductNotFoundException;
+import com.operekuta.nbd.product.exception.CategoryNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
@@ -38,6 +39,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({
             ProductNotFoundException.class,
+            CategoryNotFoundException.class,
             CartItemNotFoundException.class
     })
     public Object handleNotFound(RuntimeException exception, HttpServletRequest request) {

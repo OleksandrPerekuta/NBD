@@ -2,6 +2,7 @@ package com.operekuta.nbd.config;
 
 import com.operekuta.nbd.cart.lifecycle.CartLogoutHandler;
 import com.operekuta.nbd.cart.repository.CartRedisRepository;
+import com.operekuta.nbd.repository.ProductRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -21,11 +22,13 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            LogoutHandler cartLogoutHandler
+            LogoutHandler cartLogoutHandler,
+            ProductRepository productRepository
     ) throws Exception {
         http
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
+                                "/",
                                 "/register",
                                 "/login",
                                 "/products",
@@ -33,6 +36,7 @@ public class SecurityConfig {
                                 "/session/status",
                                 "/h2-console/**"
                         ).permitAll()
+                        .requestMatchers(new CategoryRequestMatcher(productRepository)).permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

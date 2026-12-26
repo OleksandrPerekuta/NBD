@@ -30,8 +30,7 @@ public class ProductController {
 
     @GetMapping(produces = MediaType.TEXT_HTML_VALUE)
     public String page(Model model) {
-        model.addAttribute("products", productService.findAll());
-        return "products";
+        return "redirect:/";
     }
 
     @GetMapping(value = "/{productId}", produces = MediaType.APPLICATION_JSON_VALUE)

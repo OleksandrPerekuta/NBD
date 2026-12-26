@@ -2,12 +2,13 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Products | NBD</title>
+    <title th:text="${pageTitle + ' | NBD'}">Products | NBD</title>
 </head>
 <body>
 <header>
-    <h1>Product catalogue</h1>
+    <h1 th:text="${pageTitle}">Product catalogue</h1>
     <nav>
+        <a th:href="@{/}">All products</a>
         <a th:href="@{/cart}">Shopping cart</a>
         <a th:href="@{/orders}">Purchase history</a>
         <a th:href="@{/login}">Sign in</a>
@@ -19,6 +20,28 @@
 </header>
 
 <main>
+    <section>
+        <h2>Categories</h2>
+        <a th:each="categoryName : ${categories}"
+           th:href="@{/{category}(category=${categoryName})}"
+           th:text="${categoryName}">Category</a>
+    </section>
+
+    <form method="get" th:action="${pagePath}">
+        <label for="page-size">Products per page</label>
+        <select id="page-size" name="size" onchange="this.form.submit()">
+            <option th:each="pageSize : ${pageSizes}"
+                    th:value="${pageSize}"
+                    th:selected="${pageSize == productPage.size}"
+                    th:text="${pageSize}">12</option>
+        </select>
+        <input type="hidden" name="page" value="0">
+    </form>
+
+    <p th:if="${productPage.totalElements > 0}"
+       th:text="${'Page ' + (productPage.number + 1) + ' of ' + productPage.totalPages + ' (' + productPage.totalElements + ' products)'}">
+        Page 1 of 1 (0 products)
+    </p>
     <p th:if="${#lists.isEmpty(products)}">No products are available yet.</p>
     <article th:each="product : ${products}">
         <h2 th:text="${product.name}">Product name</h2>
@@ -39,6 +62,22 @@
             <button type="submit">Add to cart</button>
         </form>
     </article>
+
+    <nav th:if="${productPage.totalPages > 1}" aria-label="Product pages">
+        <a th:if="${productPage.hasPrevious()}"
+           th:href="@{${pagePath}(page=${productPage.number - 1},size=${productPage.size})}">Previous</a>
+
+        <span th:each="pageNumber : ${#numbers.sequence(0, productPage.totalPages - 1)}">
+            <a th:if="${pageNumber != productPage.number}"
+               th:href="@{${pagePath}(page=${pageNumber},size=${productPage.size})}"
+               th:text="${pageNumber + 1}">1</a>
+            <strong th:if="${pageNumber == productPage.number}"
+                    th:text="${pageNumber + 1}">1</strong>
+        </span>
+
+        <a th:if="${productPage.hasNext()}"
+           th:href="@{${pagePath}(page=${productPage.number + 1},size=${productPage.size})}">Next</a>
+    </nav>
 </main>
 </body>
 </html>
