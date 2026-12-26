@@ -58,3 +58,4 @@ build/
 ### VS Code ###
 .vscode/
 requirements.txt
+design.txt
