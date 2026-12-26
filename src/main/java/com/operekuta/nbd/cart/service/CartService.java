@@ -33,7 +33,7 @@ public class CartService {
     }
 
     public CartView getCart(HttpServletRequest request, Authentication authentication) {
-        return buildCartView(requireSessionId(request, authentication));
+        return buildCartView(requireActiveSessionId(request, authentication));
     }
 
     public CartView add(
@@ -43,7 +43,7 @@ public class CartService {
             Integer quantity
     ) {
         validateQuantity(quantity);
-        String sessionId = requireSessionId(request, authentication);
+        String sessionId = requireActiveSessionId(request, authentication);
         requireProduct(productId);
         cartRedisRepository.addQuantity(sessionId, productId, quantity);
         return buildCartView(sessionId);
@@ -56,7 +56,7 @@ public class CartService {
             Integer quantity
     ) {
         validateQuantity(quantity);
-        String sessionId = requireSessionId(request, authentication);
+        String sessionId = requireActiveSessionId(request, authentication);
         requireProduct(productId);
         if (!cartRedisRepository.contains(sessionId, productId)) {
             throw new CartItemNotFoundException(productId);
@@ -70,13 +70,13 @@ public class CartService {
             Authentication authentication,
             Long productId
     ) {
-        String sessionId = requireSessionId(request, authentication);
+        String sessionId = requireActiveSessionId(request, authentication);
         cartRedisRepository.remove(sessionId, productId);
         return buildCartView(sessionId);
     }
 
     public void clear(HttpServletRequest request, Authentication authentication) {
-        cartRedisRepository.clear(requireSessionId(request, authentication));
+        cartRedisRepository.clear(requireActiveSessionId(request, authentication));
     }
 
     private CartView buildCartView(String sessionId) {
@@ -108,7 +108,7 @@ public class CartService {
                 .orElseThrow(() -> new ProductNotFoundException(productId));
     }
 
-    private String requireSessionId(HttpServletRequest request, Authentication authentication) {
+    public String requireActiveSessionId(HttpServletRequest request, Authentication authentication) {
         boolean authenticated = authentication != null
                 && authentication.isAuthenticated()
                 && !(authentication instanceof AnonymousAuthenticationToken);
