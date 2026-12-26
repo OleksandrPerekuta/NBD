@@ -34,7 +34,6 @@ public class Product {
     @Column(nullable = false, length = 150)
     private String name;
 
-    @NotBlank
     @Column(length = 100)
     private String category;
 
