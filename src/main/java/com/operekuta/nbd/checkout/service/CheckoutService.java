@@ -31,6 +31,7 @@ import java.util.Map;
 @Service
 public class CheckoutService {
 
+    private static final int CART_CLEANUP_ATTEMPTS = 3;
     private static final Logger log = LoggerFactory.getLogger(CheckoutService.class);
 
     private final CartService cartService;
@@ -89,13 +90,26 @@ public class CheckoutService {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                try {
-                    cartRedisRepository.clear(sessionId);
-                } catch (RuntimeException exception) {
-                    log.error("Order committed but cart cleanup failed for session {}", sessionId, exception);
-                }
+                clearCartAfterCommit(sessionId);
             }
         });
+    }
+
+    private void clearCartAfterCommit(String sessionId) {
+        RuntimeException lastFailure = null;
+        for (int attempt = 1; attempt <= CART_CLEANUP_ATTEMPTS; attempt++) {
+            try {
+                cartRedisRepository.clear(sessionId);
+                return;
+            } catch (RuntimeException exception) {
+                lastFailure = exception;
+                log.warn("Cart cleanup attempt {}/{} failed for session {}",
+                        attempt, CART_CLEANUP_ATTEMPTS, sessionId, exception);
+            }
+        }
+
+        log.error("Order committed but cart cleanup failed after {} attempts for session {}",
+                CART_CLEANUP_ATTEMPTS, sessionId, lastFailure);
     }
 
     private OrderView toView(Order order) {
