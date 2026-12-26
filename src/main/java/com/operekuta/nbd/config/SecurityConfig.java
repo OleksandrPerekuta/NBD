@@ -1,15 +1,26 @@
 package com.operekuta.nbd.config;
 
+import com.operekuta.nbd.cart.lifecycle.CartLogoutHandler;
+import com.operekuta.nbd.cart.repository.CartRedisRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.logout.LogoutHandler;
 
 @Configuration
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public LogoutHandler cartLogoutHandler(CartRedisRepository cartRedisRepository) {
+        return new CartLogoutHandler(cartRedisRepository);
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            LogoutHandler cartLogoutHandler
+    ) throws Exception {
         http
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
@@ -27,6 +38,7 @@ public class SecurityConfig {
                         .permitAll()
                 )
                 .logout(logout -> logout
+                        .addLogoutHandler(cartLogoutHandler)
                         .logoutSuccessUrl("/login?logout")
                         .permitAll()
                 )

@@ -71,6 +71,12 @@ public class CartRedisRepository {
         redisTemplate.expire(key(sessionId), cartTtl);
     }
 
+    public void refreshTtlIfPresent(String sessionId) {
+        if (Boolean.TRUE.equals(redisTemplate.hasKey(key(sessionId)))) {
+            refreshTtl(sessionId);
+        }
+    }
+
     private String key(String sessionId) {
         return CART_KEY_PREFIX + sessionId;
     }
