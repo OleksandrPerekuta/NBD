@@ -5,11 +5,14 @@ import com.operekuta.nbd.product.service.ProductService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.http.MediaType;
 
 import java.util.List;
 
-@RestController
+@Controller
 @RequestMapping("/products")
 public class ProductController {
 
@@ -19,12 +22,20 @@ public class ProductController {
         this.productService = productService;
     }
 
-    @GetMapping
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
     public List<ProductView> findAll() {
         return productService.findAll();
     }
 
-    @GetMapping("/{productId}")
+    @GetMapping(produces = MediaType.TEXT_HTML_VALUE)
+    public String page(Model model) {
+        model.addAttribute("products", productService.findAll());
+        return "products";
+    }
+
+    @GetMapping(value = "/{productId}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
     public ProductView findById(@PathVariable Long productId) {
         return productService.findById(productId);
     }

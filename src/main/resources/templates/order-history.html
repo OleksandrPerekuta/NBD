@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Purchase history | NBD</title>
+</head>
+<body>
+<header>
+    <h1>Purchase history</h1>
+    <nav>
+        <a th:href="@{/products}">Products</a>
+        <a th:href="@{/cart}">Shopping cart</a>
+    </nav>
+</header>
+
+<main>
+    <p th:if="${#lists.isEmpty(orders)}">You have no orders yet.</p>
+    <article th:each="order : ${orders}">
+        <h2>Order <span th:text="${order.id}">1</span></h2>
+        <p>Date: <span th:text="${order.orderDate}">date</span></p>
+        <p>Total: <strong th:text="${order.totalAmount}">0.00</strong></p>
+        <ul>
+            <li th:each="item : ${order.items}">
+                <span th:text="${item.productName}">Product</span>
+                &mdash;
+                <span th:text="${item.quantity}">1</span>
+                x
+                <span th:text="${item.unitPrice}">0.00</span>
+                =
+                <span th:text="${item.lineTotal}">0.00</span>
+            </li>
+        </ul>
+    </article>
+</main>
+</body>
+</html>

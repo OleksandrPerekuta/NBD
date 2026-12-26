@@ -34,7 +34,8 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
-                        .defaultSuccessUrl("/", false)
+                        .loginPage("/login")
+                        .defaultSuccessUrl("/products", false)
                         .permitAll()
                 )
                 .logout(logout -> logout
