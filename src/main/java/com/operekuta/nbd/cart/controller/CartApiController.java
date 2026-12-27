@@ -6,6 +6,10 @@ import com.operekuta.nbd.cart.dto.UpdateCartItemRequest;
 import com.operekuta.nbd.cart.service.CartService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -20,6 +24,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/cart")
+@Tag(name = "Cart")
+@SecurityRequirement(name = "sessionCookie")
 public class CartApiController {
 
     private final CartService cartService;
@@ -29,12 +35,17 @@ public class CartApiController {
     }
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "View the current cart")
+    @ApiResponse(responseCode = "401", description = "Active authenticated session required")
     public CartView getCart(HttpServletRequest request, Authentication authentication) {
         return cartService.getCart(request, authentication);
     }
 
     @PostMapping(value = "/items/{productId}", consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "Add a product to the cart")
+    @ApiResponse(responseCode = "400", description = "Quantity is invalid")
+    @ApiResponse(responseCode = "404", description = "Product not found")
     public CartView add(
             @PathVariable Long productId,
             @Valid @RequestBody AddCartItemRequest item,
@@ -46,6 +57,9 @@ public class CartApiController {
 
     @PutMapping(value = "/items/{productId}", consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "Set a cart item quantity")
+    @ApiResponse(responseCode = "400", description = "Quantity is invalid")
+    @ApiResponse(responseCode = "404", description = "Product is not in the cart")
     public CartView update(
             @PathVariable Long productId,
             @Valid @RequestBody UpdateCartItemRequest item,
@@ -56,6 +70,7 @@ public class CartApiController {
     }
 
     @DeleteMapping(value = "/items/{productId}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "Remove a product from the cart")
     public CartView remove(
             @PathVariable Long productId,
             HttpServletRequest request,
@@ -65,6 +80,8 @@ public class CartApiController {
     }
 
     @DeleteMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "Clear the current cart")
+    @ApiResponse(responseCode = "204", description = "Cart cleared")
     public ResponseEntity<Void> clear(HttpServletRequest request, Authentication authentication) {
         cartService.clear(request, authentication);
         return ResponseEntity.noContent().build();

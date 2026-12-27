@@ -4,6 +4,8 @@ import com.operekuta.nbd.auth.dto.RegistrationRequest;
 import com.operekuta.nbd.auth.exception.DuplicateUsernameException;
 import com.operekuta.nbd.auth.service.AuthService;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 @Controller
 @RequestMapping
+@Tag(name = "Authentication")
 public class AuthController {
 
     private final AuthService authService;
@@ -23,11 +26,13 @@ public class AuthController {
     }
 
     @GetMapping("/login")
+    @Operation(summary = "Open the login page")
     public String loginPage() {
         return "login";
     }
 
     @GetMapping("/register")
+    @Operation(summary = "Open the registration page")
     public String registerPage(Model model) {
         if (!model.containsAttribute("registrationRequest")) {
             model.addAttribute("registrationRequest", new RegistrationRequest());
@@ -36,6 +41,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
+    @Operation(summary = "Register a user")
     public String register(
             @Valid @ModelAttribute("registrationRequest") RegistrationRequest request,
             BindingResult bindingResult

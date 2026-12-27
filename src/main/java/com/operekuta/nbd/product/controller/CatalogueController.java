@@ -2,6 +2,8 @@ package com.operekuta.nbd.product.controller;
 
 import com.operekuta.nbd.product.exception.CategoryNotFoundException;
 import com.operekuta.nbd.product.service.ProductService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
+@Tag(name = "Products")
 public class CatalogueController {
 
     private final ProductService productService;
@@ -20,6 +23,7 @@ public class CatalogueController {
     }
 
     @GetMapping(value = "/", produces = MediaType.TEXT_HTML_VALUE)
+    @Operation(summary = "Open the paginated product catalogue")
     public String allProducts(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "12") int size,
@@ -29,6 +33,7 @@ public class CatalogueController {
     }
 
     @GetMapping(value = "/{category}", produces = MediaType.TEXT_HTML_VALUE)
+    @Operation(summary = "Open a category page")
     public String categoryProducts(
             @PathVariable String category,
             @RequestParam(defaultValue = "0") int page,

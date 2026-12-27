@@ -2,6 +2,9 @@ package com.operekuta.nbd.session.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -12,9 +15,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/session")
+@Tag(name = "Session")
 public class SessionController {
 
     @GetMapping("/status")
+    @Operation(summary = "Check whether the current authenticated session is active")
     public ResponseEntity<SessionStatusResponse> status(
             HttpServletRequest request,
             Authentication authentication
@@ -30,6 +35,7 @@ public class SessionController {
                 .body(response);
     }
 
+    @Schema(description = "Whether the current authenticated session is active")
     public record SessionStatusResponse(boolean active) {
     }
 }

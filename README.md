@@ -36,6 +36,8 @@ The application uses H2 for persistent users, products, and orders. All accounts
 - `/checkout` — place an order
 - `/orders` — purchase history
 - `/session/status` — check the current session
+- `/swagger-ui.html` — interactive API documentation
+- `/v3/api-docs` — OpenAPI JSON specification
 
 ## Redis model
 

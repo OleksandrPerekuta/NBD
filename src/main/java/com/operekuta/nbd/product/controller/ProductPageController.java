@@ -1,6 +1,8 @@
 package com.operekuta.nbd.product.controller;
 
 import com.operekuta.nbd.product.service.ProductService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -9,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
+@Tag(name = "Products")
 public class ProductPageController {
 
     private final ProductService productService;
@@ -18,11 +21,13 @@ public class ProductPageController {
     }
 
     @GetMapping(value = "/products", produces = MediaType.TEXT_HTML_VALUE)
+    @Operation(summary = "Open the product catalogue page")
     public String page() {
         return "redirect:/";
     }
 
     @GetMapping(value = "/products/{productId}", produces = MediaType.TEXT_HTML_VALUE)
+    @Operation(summary = "Open a product page")
     public String detail(
             @PathVariable Long productId,
             @RequestParam(required = false) String from,
